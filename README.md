@@ -1,159 +1,98 @@
-# Turborepo starter
+# 💸 Peer-to-Peer Payment Application
 
-This Turborepo starter is maintained by the Turborepo core team.
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun-000000?style=for-the-badge&logo=bun&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+ 
+A high-performance, secure Peer-to-Peer (P2P) payment platform and digital wallet system. This application enables users to instantly transfer funds to peers using simplified unique identifiers, manage a virtual wallet balance, and execute secure transactions backed by robust multi-factor authentication.
 
-## Using this example
+## ✨ Key Features
 
-Run the following command:
+- **Instant P2P Transfers**: Send and receive money in real-time without processing delays.
+- **Flexible Identifiers**: Look up peers and route payments securely using a mobile number, email address, or custom username.
+- **Digital Wallet Management**: Integrated virtual wallet to store user funds natively. Allows users to hold a balance and make lightning-fast payments without repeatedly querying external bank APIs.
+- **Enterprise-Grade Security**: 
+  - Multi-Factor Authentication (MFA) including Biometrics, PIN codes, and OTPs (One-Time Passwords) for transaction signing.
+  - End-to-end SSL encryption for all data in transit.
+- **Fiat On/Off Ramping**: Integrated with Stripe to allow users to add funds from their bank/card into the digital wallet or withdraw back to their bank.
 
-```sh
-npx create-turbo@latest
-```
+## 🛠️ Technology Stack
 
-## What's inside?
+### Frontend
+* **React & TypeScript**: For a highly interactive, type-safe, and scalable user interface.
+* **State Management**: Context API / Custom Hooks for managing wallet state.
 
-This Turborepo includes the following packages/apps:
+### Backend & Infrastructure
+* **Bun & Node.js / Express.js**: High-speed JavaScript runtime environments handling the core REST API and business logic.
+* **PostgreSQL**: Primary relational database ensuring strict ACID compliance for all financial ledgers and transaction records.
+* **Prisma ORM**: Type-safe database access, schema migrations, and relational queries.
+* **Redis**: In-memory data store used for rate-limiting, session management, and caching frequent user queries.
+* **Stripe API**: Payment gateway integration for external funding.
 
-### Apps and Packages
+## 🏗️ Architecture Overview
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+The system is built on a service-oriented architecture. The Express.js backend handles client requests and enforces validation schemas. 
+Financial ledgers are maintained in PostgreSQL using atomic transactions (`prisma.$transaction`) to prevent race conditions during concurrent transfers (e.g., preventing a double-spend scenario). 
+Redis acts as a speed layer for OTP verification and rate-limiting brute-force login attempts. 
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+## 🚀 Getting Started
 
-### Utilities
+### Prerequisites
+* [Bun](https://bun.sh/) (v1.0+)
+* [Node.js](https://nodejs.org/) (v20+)
+* [PostgreSQL](https://www.postgresql.org/) (Running locally or via Docker)
+* [Redis](https://redis.io/)
 
-This Turborepo has some additional tools already setup for you:
+### Installation
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Himanshu-022001/p2p-payment-app.git
+   cd p2p-payment-app
+   ```
 
-### Build
+2. **Install dependencies**
+   ```bash
+   bun install
+   ```
 
-To build all apps and packages, run the following command:
+3. **Set up Environment Variables**
+   Create a `.env` file in the root directory based on the `.env.example`:
+   ```env
+   # Database Connections
+   DATABASE_URL="postgresql://user:password@localhost:5432/p2p_wallet"
+   REDIS_URL="redis://localhost:6379"
+   
+   # Security
+   JWT_SECRET="your_super_secret_jwt_key"
+   SESSION_SECRET="your_session_secret"
+   
+   # Third Party API Keys
+   STRIPE_SECRET_KEY="sk_test_..."
+   STRIPE_WEBHOOK_SECRET="whsec_..."
+   ```
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+4. **Initialize the Database**
+   Run Prisma migrations to set up the SQL schema:
+   ```bash
+   bunx prisma migrate dev --name init
+   bunx prisma generate
+   ```
 
-```sh
-cd my-turborepo
-turbo build
-```
+5. **Start the Development Server**
+   ```bash
+   # Run backend
+   bun run dev:server
+   
+   # Run frontend (in a separate terminal)
+   bun run dev:client
+   ```
 
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo build
-npm exec turbo build
-npm exec turbo build
-```
-
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo build --filter=docs
-npm exec turbo build --filter=docs
-npm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-npm exec turbo dev
-npm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-npm exec turbo dev --filter=web
-npm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-npm exec turbo login
-npm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-npm exec turbo link
-npm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+## 🔒 Security Practices Implemented
+* **ACID Transactions**: All database writes involving money movement are wrapped in strict SQL transactions. If a receiver's account update fails, the sender's debit rolls back automatically.
+* **Concurrency Control**: Implemented row-level locking during balance updates to prevent race conditions.
+* **Input Sanitization & Validation**: Zod/Joi schemas are utilized to validate incoming payloads and prevent injection attacks.
+* **Token Expiration**: JWTs are short-lived, with a secure HTTP-only refresh token mechanism.

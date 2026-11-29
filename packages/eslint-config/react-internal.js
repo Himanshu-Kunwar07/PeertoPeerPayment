@@ -1,20 +1,43 @@
-import pluginReactHooks from "eslint-plugin-react-hooks";
-import globals from "globals";
-import { config as baseConfig } from "./base.js";
+const { resolve } = require("node:path");
 
-/**
- * A custom ESLint configuration for libraries that use React.
+const project = resolve(process.cwd(), "tsconfig.json");
+
+/*
+ * This is a custom ESLint configuration for use with
+ * internal (bundled by their consumer) libraries
+ * that utilize React.
  *
- * @type {import("eslint").Linter.Config[]} */
-export const config = [
-  ...baseConfig,
-  {
-    languageOptions: {
-      globals: {
-        ...globals.serviceworker,
-        ...globals.browser,
+ * This config extends the Vercel Engineering Style Guide.
+ * For more information, see https://github.com/vercel/style-guide
+ *
+ */
+
+/** @type {import("eslint").Linter.Config} */
+module.exports = {
+  extends: ["eslint:recommended", "prettier", "eslint-config-turbo"],
+  plugins: ["only-warn"],
+  globals: {
+    React: true,
+    JSX: true,
+  },
+  env: {
+    browser: true,
+  },
+  settings: {
+    "import/resolver": {
+      typescript: {
+        project,
       },
     },
   },
-  pluginReactHooks.configs.flat.recommended,
-];
+  ignorePatterns: [
+    // Ignore dotfiles
+    ".*.js",
+    "node_modules/",
+    "dist/",
+  ],
+  overrides: [
+    // Force ESLint to detect .tsx files
+    { files: ["*.js?(x)", "*.ts?(x)"] },
+  ],
+};
